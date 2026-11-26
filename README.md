@@ -300,7 +300,9 @@ make dev-backend   # Backend on :8000
 
 #### Using the local hotosm-permissions library
 
-Until it's published, portal-backend can load `../login/permissions-libs/python/src` from source (via `docker-compose.permissions-libs.yml`). `make dev-portal-permissions` starts Portal + Login with it; `make link-permissions-libs` recreates only portal-backend with it (uvicorn reloads on save); `make unlink-permissions-libs` goes back to plain `docker-compose.yml`.
+Until it's published, portal-backend can load `../login/permissions-libs/python/src` from source (via `docker-compose.permissions-libs.yml`). `make dev-portal-permissions` starts Portal + Login with it; `make link-permissions-libs` recreates portal-backend and portal-frontend with it (uvicorn reloads on save); `make unlink-permissions-libs` goes back to plain `docker-compose.yml`.
+
+The same override mounts the `@hotosm/permissions` web component (`../login/permissions-libs/web-component`) into portal-frontend. Build it on the host first (`pnpm build`, or `pnpm watch`, in that folder); Vite only picks up the alias at startup, so recreate portal-frontend (`make link-permissions-libs`) after the first build.
 
 ### Working on Login
 

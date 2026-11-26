@@ -62,8 +62,8 @@ help:
 	@echo ""
 	@echo "hotosm-permissions Development:"
 	@echo "  make dev-portal-permissions - Start Portal + Login with local permissions-libs"
-	@echo "  make link-permissions-libs  - Load local permissions-libs into portal-backend"
-	@echo "  make unlink-permissions-libs - Recreate portal-backend without it"
+	@echo "  make link-permissions-libs  - Load local permissions-libs into portal-backend/frontend"
+	@echo "  make unlink-permissions-libs - Recreate portal-backend/frontend without them"
 	@echo ""
 	@echo "Maintenance:"
 	@echo "  make auth-libs      - Update auth-libs in all projects"
@@ -496,25 +496,33 @@ dev-portal-permissions:
 
 link-permissions-libs:
 	@echo "════════════════════════════════════════════════"
-	@echo "  Linking local permissions-libs into portal-backend"
+	@echo "  Linking local permissions-libs into portal-backend and portal-frontend"
 	@echo "════════════════════════════════════════════════"
 	@echo ""
-	@echo "Recreating portal-backend (a plain restart does NOT pick up new mounts/env)..."
-	@docker compose -f docker-compose.yml -f docker-compose.permissions-libs.yml up -d --force-recreate --no-deps portal-backend
+	@echo "Build the web component on the host first:"
+	@echo "  cd ../login/permissions-libs/web-component && pnpm build (or pnpm watch)"
+	@echo ""
+	@echo "Recreating portal-backend and portal-frontend (a plain restart does NOT pick up new mounts/env)..."
+	@docker compose -f docker-compose.yml -f docker-compose.permissions-libs.yml up -d --force-recreate --no-deps portal-backend portal-frontend
 	@echo ""
 	@echo "Done! Now you can:"
 	@echo "  1. Edit code in ../login/permissions-libs/python/src/"
-	@echo "  2. Save - uvicorn reloads portal-backend automatically"
+	@echo "     Save - uvicorn reloads portal-backend automatically"
+	@echo "  2. Edit code in ../login/permissions-libs/web-component/src/"
+	@echo "     Rebuild (or keep pnpm watch running) - portal-frontend uses its dist/"
+	@echo ""
+	@echo "Vite only picks up the alias at startup: if dist/ didn't exist yet,"
+	@echo "run this target again after the first build."
 
 unlink-permissions-libs:
 	@echo "════════════════════════════════════════════════"
-	@echo "  Unlinking permissions-libs from portal-backend"
+	@echo "  Unlinking permissions-libs from portal-backend and portal-frontend"
 	@echo "════════════════════════════════════════════════"
 	@echo ""
-	@echo "Recreating portal-backend with docker-compose.yml only..."
-	@docker compose up -d --force-recreate --no-deps portal-backend
+	@echo "Recreating portal-backend and portal-frontend with docker-compose.yml only..."
+	@docker compose up -d --force-recreate --no-deps portal-backend portal-frontend
 	@echo ""
-	@echo "Done! portal-backend no longer mounts the local library."
+	@echo "Done! portal-backend and portal-frontend no longer mount the local libraries."
 
 clean:
 	@echo "Cleaning all containers and volumes..."

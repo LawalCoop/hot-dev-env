@@ -1,11 +1,17 @@
-# Loads the local hotosm-permissions library (../login/permissions-libs) into
-# portal-backend from source, via PYTHONPATH, and reloads uvicorn when it
-# changes. Used by `make dev-portal-permissions` / `make link-permissions-libs`
-# on top of docker-compose.yml.
+# Loads the local hotosm-permissions libraries (../login/permissions-libs):
+# the Python library into portal-backend from source, via PYTHONPATH, with
+# uvicorn reloading when it changes; and the web component into
+# portal-frontend (its `dist/`, built on the host). Used by
+# `make dev-portal-permissions` / `make link-permissions-libs` on top of
+# docker-compose.yml.
 #
 # Temporary: remove this file once Portal installs the published package.
 
 services:
+  portal-frontend:
+    volumes:
+      - ../login/permissions-libs/web-component:/permissions-wc-src
+
   portal-backend:
     volumes:
       - ../login/permissions-libs/python/src:/permissions-libs-src
