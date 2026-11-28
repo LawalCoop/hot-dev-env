@@ -153,8 +153,10 @@ services:
       - "traefik.http.routers.portal-backend.tls=true"
       - "traefik.http.services.portal-backend.loadbalancer.server.port=8000"
     depends_on:
-      - portal-db
-      - hanko
+      portal-db:
+        condition: service_healthy
+      hanko:
+        condition: service_started
 
   # Portal Database
   portal-db:
